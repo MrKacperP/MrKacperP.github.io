@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,9 +9,17 @@
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
     <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.clarity.ms https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.firebase.io https://*.firebaseio.com https://www.clarity.ms https://*.clarity.ms; frame-ancestors 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.clarity.ms https://*.clarity.ms https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.firebase.io https://*.firebaseio.com https://www.clarity.ms https://*.clarity.ms; frame-ancestors 'none';">
     
     <title>Projects • Prymicz</title>
+    <meta name="description" content="Projects Kacper Prymicz is building or running: Multiply, Paceline, Vela, ITSGONE, Room Monitor and SNOWD.">
+    <link rel="canonical" href="https://prymicz.me/projects">
+    <meta property="og:title" content="Projects • Prymicz">
+    <meta property="og:description" content="Projects Kacper Prymicz is building or running: Multiply, Paceline, Vela, ITSGONE, Room Monitor and SNOWD.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://prymicz.me/projects">
+    <meta property="og:image" content="https://prymicz.me/headshot.png">
+    <meta name="theme-color" content="#000000">
     
     <!-- Clarity -->
     <script type="text/javascript">
@@ -22,17 +30,43 @@
         })(window, document, "clarity", "script", "utsgfs5dr9");
     </script>
     
-    <link rel="stylesheet" href="../style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../pages.css">
   </head>
   <body>
-    <h1>Projects</h1>
-
-    <ul>
-      <li><a href="https://snowd.ca" target="_blank">SNOWD</a> — a simple web app I built.</li>
-      <li><a href="https://itsgone.ca/" target="_blank">ITSGONE</a> — a website I run.</li>
-      <li><a href="https://prymicz.me" target="_blank">PRYMICZ</a> — Ur already here :)</li>
-    </ul>
-
-    <a href="/">← Back to Home</a>
+    <main class="page">
+      <h1>Projects</h1>
+      <p class="lede">Things I'm building or running right now.</p>
+      <!-- DRAFT copy (2026-12-11) for Kacper to review: descriptions are taken from each project's own README. -->
+      <ul class="project-list">
+        <li>
+          <h2>Multiply</h2>
+          <p>A daily math practice app for iPhone and iPad. It starts with the 1&ndash;12 times tables and keeps going through a longer curriculum, with a daily challenge and streaks. Built in SwiftUI. In development.</p>
+        </li>
+        <li>
+          <h2>Paceline</h2>
+          <p>An app for families and friends who wear smartwatches. Activities sync in from your watch, and each group chat runs one challenge a week, picked by a vote. Built with Expo and React Native. In development.</p>
+        </li>
+        <li>
+          <h2>Vela</h2>
+          <p>A live charting terminal in the browser, with saved layouts, drawings and alerts for each user.</p>
+        </li>
+        <li>
+          <h2><a href="https://itsgone.ca/" target="_blank" rel="noopener">ITSGONE</a></h2>
+          <p>The website for itsgone.ca, a junk removal service in the GTA.</p>
+        </li>
+        <li>
+          <h2>Room Monitor</h2>
+          <p>A small home dashboard: an Arduino Uno with Grove sensors, a Python bridge over USB, and a page I can check from my phone on the home network.</p>
+        </li>
+        <li>
+          <h2><a href="https://snowd.ca" target="_blank" rel="noopener">SNOWD</a></h2>
+          <p>A simple web app I built.</p>
+        </li>
+      </ul>
+      <p class="back"><a href="/">&larr; Back to home</a></p>
+    </main>
   </body>
 </html>

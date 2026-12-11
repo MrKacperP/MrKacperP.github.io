@@ -1,0 +1,29 @@
+/* Shared styles for the simple subpages (about, projects, contact). */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #000;
+  color: #eaeaea;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  line-height: 1.6;
+}
+.page { max-width: 720px; margin: 0 auto; padding: 64px 24px 80px; }
+h1 {
+  margin: 0 0 8px;
+  font-family: 'Bebas Neue', Impact, sans-serif;
+  font-size: clamp(3rem, 12vw, 5rem);
+  font-weight: 400;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+h2 { margin: 0 0 4px; font-size: 1.15rem; }
+p { margin: 0 0 14px; }
+.lede { color: #bdbdbd; font-size: 1.1rem; margin-bottom: 32px; }
+a { color: #9bdcfa; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.project-list, .contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.project-list li { padding: 18px 20px; border: 1px solid rgba(255, 255, 255, .18); }
+.project-list p { margin: 0; color: #c9c9c9; }
+.contact-list { gap: 10px; font-size: 1.1rem; }
+.back { margin-top: 40px; }
