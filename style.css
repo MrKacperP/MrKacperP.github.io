@@ -420,19 +420,23 @@ body[data-theme="light"] .social-links a {
 
 /* Click Hint - separate element */
 .click-hint {
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 0.75rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: var(--text-dim);
+    color: var(--text);
     margin-top: 15px;
-    opacity: 0;
+    opacity: 0.55;
     animation: hintPulse 3s ease infinite;
 }
 
 @keyframes hintPulse {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 0.5; }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 0.9; }
 }
 
 .tagline {
@@ -830,7 +834,9 @@ body[data-theme="light"] .social-links a {
     }
     
     .panel {
-        padding: 40px 25px;
+        padding: 96px 25px 40px;
+        justify-content: flex-start;
+        overflow-y: auto;
     }
     
     .panel h2 {
@@ -910,3 +916,19 @@ body[data-theme="light"] .social-links a {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Keep the floating wings button from covering panel content (it overlapped the Work cards on phones). */
+body:has(.panel.active) .floating-wings {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.click-hint:focus-visible,
+.panel-close:focus-visible,
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
+.work-more { margin-top: 28px; }
+.work-more a { color: var(--text); text-underline-offset: 4px; }

@@ -9,7 +9,7 @@
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
     <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.clarity.ms https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.firebase.io https://*.firebaseio.com https://www.clarity.ms https://*.clarity.ms; frame-ancestors 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.clarity.ms https://*.clarity.ms https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.firebase.io https://*.firebaseio.com https://www.clarity.ms https://*.clarity.ms; frame-ancestors 'none';">
     <meta name="description" content="Kacper Prymicz - Builder, Creator, Explorer. Personal portfolio showcasing projects and work.">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark light">
@@ -20,6 +20,10 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://prymicz.me">
     <meta property="og:image" content="https://prymicz.me/headshot.png">
+    <meta property="og:image:alt" content="Portrait of Kacper Prymicz">
+    <meta property="og:site_name" content="Kacper Prymicz">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="https://prymicz.me/">
     
     <title>Kacper Prymicz</title>
     <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='62' font-size='48' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' fill='%23000000' font-weight='700'>KP</text></svg>" type="image/svg+xml" sizes="any">
@@ -53,14 +57,14 @@
     <div class="vignette"></div>
     
     <!-- Theme Toggle - LEFT SIDE -->
-    <button class="theme-toggle" aria-label="Toggle theme">
+    <button type="button" class="theme-toggle" aria-label="Toggle theme">
         <i class="fas fa-sun"></i>
         <i class="fas fa-moon"></i>
     </button>
 
     <!-- Background Headshot -->
     <div class="bg-headshot">
-        <img src="./headshot.png" alt="Kacper Prymicz" loading="eager">
+        <img src="./headshot.png" alt="Portrait of Kacper Prymicz" loading="eager">
     </div>
 
     <!-- Main Container -->
@@ -74,11 +78,11 @@
                     <span class="letter">P</span><span class="letter">R</span><span class="letter">Y</span><span class="letter">M</span><span class="letter">I</span><span class="letter">C</span><span class="letter">Z</span>
                 </h1>
                 <p class="tagline">Builder. Creator. Explorer.</p>
-                <span class="click-hint">click name to explore</span>
+                <button type="button" class="click-hint" aria-controls="hiddenNav" aria-expanded="false">click name to explore</button>
             </div>
             
             <!-- Social Icons -->
-            <nav class="social-links">
+            <nav class="social-links" aria-label="Social links">
                 <a href="https://www.instagram.com/kacper_prymicz/" target="_blank" rel="noopener" aria-label="Instagram">
                     <i class="fab fa-instagram"></i>
                 </a>
@@ -108,7 +112,7 @@
 
         <!-- Hidden Sections (revealed by clicking name) -->
         <section class="panel" id="about">
-            <button class="panel-close">&times;</button>
+            <button type="button" class="panel-close" aria-label="Close">&times;</button>
             <h2>About</h2>
             <div class="about-content">
                 <p class="about-intro">I'm Kacper — a builder at heart who thrives at the intersection of technology, creativity, and the outdoors.</p>
@@ -124,35 +128,36 @@
         </section>
 
         <section class="panel" id="work">
-            <button class="panel-close">&times;</button>
+            <button type="button" class="panel-close" aria-label="Close">&times;</button>
             <h2>Work</h2>
             <p class="work-intro">Projects I've built and things I'm proud of.</p>
             <div class="work-grid">
-                <a href="https://snowd.ca" target="_blank" class="work-item">
+                <a href="https://snowd.ca" target="_blank" rel="noopener" class="work-item">
                     <i class="fas fa-snowflake"></i>
                     <span>Snowd.ca</span>
                     <small>Ski & Snow Platform</small>
                 </a>
-                <a href="https://github.com/MrKacperP" target="_blank" class="work-item">
+                <a href="https://github.com/MrKacperP" target="_blank" rel="noopener" class="work-item">
                     <i class="fab fa-github"></i>
                     <span>Open Source</span>
                     <small>Code & Projects</small>
                 </a>
-                <a href="https://www.youtube.com/@Kacper_Prymicz" target="_blank" class="work-item">
+                <a href="https://www.youtube.com/@Kacper_Prymicz" target="_blank" rel="noopener" class="work-item">
                     <i class="fab fa-youtube"></i>
                     <span>Content</span>
                     <small>Videos & Stories</small>
                 </a>
-                <a href="https://itsgone.ca/" target="_blank" class="work-item">
+                <a href="https://itsgone.ca/" target="_blank" rel="noopener" class="work-item">
                     <i class="fas fa-trash"></i>
                     <span>ITSGONE</span>
                     <small>Website I run</small>
                 </a>
             </div>
+            <p class="work-intro work-more"><a href="/projects/">See everything I'm working on &rarr;</a></p>
         </section>
 
         <section class="panel" id="contact">
-            <button class="panel-close">&times;</button>
+            <button type="button" class="panel-close" aria-label="Close">&times;</button>
             <h2>Contact</h2>
             <div class="contact-links">
                 <a href="https://mail.google.com/mail/?view=cm&fs=1&to=kacperprymicz@gmail.com" target="_blank" rel="noopener" class="contact-link">
@@ -167,7 +172,7 @@
         </section>
 
         <!-- Navigation Menu (hidden, triggered by name click) -->
-        <nav class="hidden-nav" id="hiddenNav">
+        <nav class="hidden-nav" id="hiddenNav" aria-label="Sections">
             <a href="#about" data-section="about">About</a>
             <a href="#work" data-section="work">Work</a>
             <a href="#contact" data-section="contact">Contact</a>
@@ -231,17 +236,26 @@
         const hiddenNav = document.getElementById('hiddenNav');
         let navVisible = false;
         
-        nameTrigger.addEventListener('click', (e) => {
+        const clickHint = document.querySelector('.click-hint');
+        const toggleNav = (e) => {
             e.stopPropagation();
             navVisible = !navVisible;
             hiddenNav.classList.toggle('visible', navVisible);
-        });
+            clickHint.setAttribute('aria-expanded', String(navVisible));
+            if (navVisible && e.currentTarget === clickHint) {
+                hiddenNav.querySelector('a').focus();
+            }
+        };
+        nameTrigger.addEventListener('click', toggleNav);
+        // The hint is a real button so keyboard and screen-reader users can open the menu too.
+        clickHint.addEventListener('click', toggleNav);
 
         // Click anywhere to close nav menu
         document.addEventListener('click', (e) => {
             if (navVisible && !hiddenNav.contains(e.target) && e.target !== nameTrigger && !nameTrigger.contains(e.target)) {
                 navVisible = false;
                 hiddenNav.classList.remove('visible');
+                clickHint.setAttribute('aria-expanded', 'false');
             }
         });
 
@@ -259,7 +273,16 @@
                 panel.classList.add('active');
                 hiddenNav.classList.remove('visible');
                 navVisible = false;
+                clickHint.setAttribute('aria-expanded', 'false');
+                panel.querySelector('.panel-close').focus();
             });
+        });
+
+        // Escape closes an open panel
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                panels.forEach(p => p.classList.remove('active'));
+            }
         });
 
         // Close panels
