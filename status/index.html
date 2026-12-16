@@ -6,72 +6,255 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://gist.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta http-equiv="Referrer-Policy" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#F4EFE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Status · Ben</title>
 <style>
-:root{--bg:#000;--card:#0d0d0d;--ink:#fff;--dim:rgba(255,255,255,.55);--line:rgba(255,255,255,.14);--ok:#34c759;--warn:#ff9f0a}
-@media (prefers-color-scheme:light){:root{--bg:#f5f5f5;--card:#fff;--ink:#050505;--dim:rgba(0,0,0,.5);--line:rgba(0,0,0,.1)}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--ink);font:16px/1.4 'Space Grotesk',-apple-system,system-ui,'Helvetica Neue',Arial,sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px 48px}
-nav{display:flex;gap:18px;font-size:14px;margin-bottom:18px}nav a{color:var(--dim);text-decoration:none}nav a.on{color:var(--ink);font-weight:600}
-h1{font-size:34px;letter-spacing:-.5px;margin:0}.sub{color:var(--dim);font-size:14px;margin:4px 0 18px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:24px 4px 8px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.row{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
-.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}.who{font-weight:600}.what{color:var(--dim);font-size:14px}
-.empty{padding:13px 14px;color:var(--dim)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
-.k{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim)}.v{font-size:20px;font-weight:600;margin-top:3px}.v small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
-.up{color:var(--ok)}.warn{color:var(--warn)}.foot{color:var(--dim);font-size:12px;margin-top:26px}
+/* Palette matches Kacper's Buzzwords widget: warm cream / near-black ground, clay, green, purple, amber,
+   light gray. Tiles stay deep in both modes so white words keep 4.5:1; amber takes dark ink. */
+:root{
+  --ground:#F4EFE6;--ink:#1A1814;--dim:#6E675C;--line:rgba(26,24,20,.10);--sheet:#FBF8F2;--chip:#ECE6DA;
+  --green:#2B7550;--green-hi:#3FBF7F;--clay:#B0502C;--clay-hi:#F0875C;--purple:#5F43B2;--purple-hi:#9A7BFF;
+  --amber:#E9A53A;--amber-hi:#FFD889;--gray:#34312C;--gray-hi:#77705F;--lite:#E6E1D6;
+  --r:28px;--ease:cubic-bezier(.2,.8,.2,1);
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--ground:#141311;--ink:#F4EFE6;--dim:#A39C90;--line:rgba(244,239,230,.10);--sheet:#1E1C19;--chip:#2A2724}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:var(--ground)}
+body{margin:0 auto;max-width:520px;color:var(--ink);background:var(--ground);padding:max(14px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+svg.i{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.2px}
+.mark{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px;background:var(--clay);position:relative;overflow:hidden}
+.mark::after{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,var(--clay-hi),transparent);animation:spin 9s linear infinite;opacity:.7}
+.mark svg{position:relative;z-index:1}
+.live{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--dim);background:var(--chip);padding:7px 11px;border-radius:99px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--green-hi);box-shadow:0 0 0 0 var(--green-hi);animation:ping 2.4s var(--ease) infinite}
+.live.bad i{background:var(--amber);animation:none}
+/* tiles */
+.tile{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r);color:#fff;background:var(--c);padding:18px;
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -22px color-mix(in srgb,var(--c) 85%,transparent);
+  animation:rise .8s var(--ease) both;animation-delay:var(--d,0s)}
+.tile.green{--c:var(--green);--hi:var(--green-hi)}.tile.clay{--c:var(--clay);--hi:var(--clay-hi)}
+.tile.purple{--c:var(--purple);--hi:var(--purple-hi)}.tile.gray{--c:var(--gray);--hi:var(--gray-hi)}
+.tile.amber{--c:var(--amber);--hi:var(--amber-hi);color:#1A1814}
+.blobs{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.b{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;filter:blur(var(--bl,3px));opacity:var(--o,.92);
+  background:radial-gradient(circle at 36% 34%,color-mix(in srgb,var(--hi) 70%,#fff) 0%,var(--hi) 30%,color-mix(in srgb,var(--hi) 78%,var(--c)) 74%,color-mix(in srgb,var(--hi) 40%,var(--c)) 100%);
+  border-radius:46% 54% 60% 40%/44% 42% 58% 56%;
+  animation:morph var(--m,12s) ease-in-out infinite alternate,drift var(--dr,18s) ease-in-out infinite alternate;animation-delay:var(--ad,0s)}
+.scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--c) 34%,color-mix(in srgb,var(--c) 55%,transparent) 62%,transparent 86%)}
+.tile.idle .b{animation-duration:30s,40s;opacity:.55}
+.lbl{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.92}
+.lbl svg{font-size:16px}
+.big{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1.02;margin-top:6px}
+.small{font-size:14px;font-weight:600;opacity:.92;margin-top:4px}
+/* hero: Mac */
+.hero{min-height:236px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.hero .b{--bl:4px}
+.pane{border-radius:22px;padding:16px 16px 15px;background:rgba(12,10,8,.26);border:1px solid rgba(255,255,255,.30);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);display:flex;align-items:center;gap:14px}
+.orb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;flex:none;position:relative;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+.orb::before{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid var(--hi);animation:ring 2.6s var(--ease) infinite}
+.gray .orb::before{display:none}
+.hero .big{font-size:40px;margin-top:0}
+/* pair */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pair .tile{min-height:206px;display:flex;flex-direction:column;justify-content:space-between}
+.lines{margin-top:8px;display:grid;gap:5px}
+.ln{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln svg{font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:4px;max-width:150px}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.34);animation:breathe 3.2s ease-in-out infinite;animation-delay:calc(var(--k) * 90ms)}
+.dots i.on{background:var(--clay-hi);box-shadow:0 0 10px var(--clay-hi);animation:pulse 1.2s ease-in-out infinite}
+/* waiting */
+.wait{display:block;width:100%;margin-top:12px;text-align:left;font:inherit;border:0;cursor:pointer;min-height:150px}
+.wait .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.wait .big{font-size:58px;letter-spacing:-2.5px;margin-top:10px}
+.go{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(26,24,20,.12);flex:none;transition:transform .3s var(--ease)}
+.wait:active .go{transform:translateX(4px)}
+.wait:active{transform:scale(.985)}.tile{transition:transform .25s var(--ease)}
+.wait .scrim{background:linear-gradient(to right,var(--c) 38%,color-mix(in srgb,var(--c) 40%,transparent) 70%,transparent)}
+.peek{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.peek span{font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:rgba(26,24,20,.12)}
+/* footer */
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 6px 0;color:var(--dim);font-size:13px;font-weight:600}
+.foot .sess{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.foot .sess b{font-size:15px}
+.foot nav{display:flex;gap:14px}.foot a{color:var(--dim);text-decoration:none}
+.note{color:var(--dim);font-size:11.5px;margin:14px 6px 0;line-height:1.45}
+/* sheet */
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;color:var(--ink)}
+dialog::backdrop{background:rgba(10,9,8,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:86vh;overflow:auto;background:var(--sheet);border-radius:30px 30px 0 0;
+  padding:10px 18px max(26px,env(safe-area-inset-bottom));animation:up .5s var(--ease) both;overscroll-behavior:contain}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sh h2{margin:0;font-size:24px;letter-spacing:-.6px}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;font-size:16px;cursor:pointer}
+.sub{color:var(--dim);font-size:13px;font-weight:600;margin:0 0 12px}
+.grp{margin-top:14px;animation:rise .6s var(--ease) both;animation-delay:var(--d)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15px;margin:0 2px 7px}
+.gh span{color:var(--dim);font-size:13px;font-weight:700}
+.pt{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:16px;background:var(--chip);margin-top:6px;font-weight:650;font-size:15px}
+.pt .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:#fff;background:var(--k);flex:none}
+.pt .ic.amber{color:#1A1814}.pt .ic.gray{background:var(--gray-hi)}
+.pt em{margin-left:auto;font-style:normal;color:var(--dim);font-size:13px;font-weight:800}
+@keyframes morph{0%{border-radius:46% 54% 60% 40%/44% 42% 58% 56%}33%{border-radius:60% 40% 38% 62%/55% 61% 39% 45%}66%{border-radius:40% 60% 55% 45%/38% 55% 45% 62%}100%{border-radius:38% 62% 52% 48%/62% 38% 62% 38%}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(var(--tx,-14%),var(--ty,10%)) rotate(50deg) scale(1.14)}}
+@keyframes rise{from{transform:translateY(14px) scale(.985)}to{transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green-hi) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<nav><a href="/">mrkacperp</a><a href="/team/" >Team</a><a href="/status/" class="on">Status</a></nav>
-<h1>Status</h1>
-<p class="sub" id="sub">Loading…</p>
-<div class="grid" id="grid"></div>
-<p class="foot">A public summary from Kacper's Mac: counts and times only, nothing private. Refreshes every minute.</p>
+<header class="top">
+  <div class="brand"><span class="mark" id="mark"></span>Ben</div>
+  <div class="live" id="live"><i></i><span>Loading</span></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer class="foot">
+  <div class="sess" id="sess"></div>
+  <nav><a href="/team/">Team</a><a href="/">Home</a></nav>
+</footer>
+<p class="note">A public summary from Kacper's Mac: counts, times and fixed labels only, nothing private. Refreshes every minute.</p>
+<dialog id="sheet" aria-labelledby="sheet-h"></dialog>
 <script>
+/* Icons: Phosphor (MIT, phosphoricons.com), fill weight, the same set the widget draws from. */
+const ICON = {"arrowup":"M207.39,115.06A8,8,0,0,1,200,120H136v96a8,8,0,0,1-16,0V120H56a8,8,0,0,1-5.66-13.66l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,207.39,115.06Z","broadcast":"M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm40,0a79.74,79.74,0,0,0-20.37-53.33,8,8,0,1,0-11.92,10.67,64,64,0,0,1,0,85.33,8,8,0,0,0,11.92,10.67A79.79,79.79,0,0,0,208,128ZM80.29,85.34A8,8,0,1,0,68.37,74.67a79.94,79.94,0,0,0,0,106.67,8,8,0,0,0,11.92-10.67,63.95,63.95,0,0,1,0-85.33Zm158.28-4A119.48,119.48,0,0,0,213.71,44a8,8,0,1,0-11.42,11.2,103.9,103.9,0,0,1,0,145.56A8,8,0,1,0,213.71,212,120.12,120.12,0,0,0,238.57,81.29ZM32.17,168.48A103.9,103.9,0,0,1,53.71,55.22,8,8,0,1,0,42.29,44a119.87,119.87,0,0,0,0,168,8,8,0,1,0,11.42-11.2A103.61,103.61,0,0,1,32.17,168.48Z","caretright":"M181.66,133.66l-80,80A8,8,0,0,1,88,208V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,181.66,133.66Z","checkcircle":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z","clock":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z","devicemobile":"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z","eye":"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","gitmerge":"M208,112a32.05,32.05,0,0,0-30.69,23l-42.21-6a8,8,0,0,1-4.95-2.71L94.43,84.55A32,32,0,1,0,72,87v82a32,32,0,1,0,16,0V101.63l30,35a24,24,0,0,0,14.83,8.14l44,6.28A32,32,0,1,0,208,112ZM96,200a16,16,0,1,1-16-16A16,16,0,0,1,96,200Zm112-40a16,16,0,1,1,16-16A16,16,0,0,1,208,160Z","gitpullrequest":"M104,64A32,32,0,1,0,64,95v66a32,32,0,1,0,16,0V95A32.06,32.06,0,0,0,104,64ZM88,192a16,16,0,1,1-16-16A16,16,0,0,1,88,192Zm144,0a32,32,0,1,1-40-31V110.63a8,8,0,0,0-2.34-5.66L152,67.31V96a8,8,0,0,1-16,0V48a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H163.31L201,93.66a23.85,23.85,0,0,1,7,17V161A32.06,32.06,0,0,1,232,192Z","key":"M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM180,92a16,16,0,1,1,16-16A16,16,0,0,1,180,92Z","laptop":"M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM112,72h32a8,8,0,0,1,0,16H112a8,8,0,0,1,0-16ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224Z","lightning":"M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z","lock":"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z","moonstars":"M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm65.14,94.33A88.07,88.07,0,0,1,105.67,46.86a8,8,0,0,0-10.6-9.06A96,96,0,1,0,218.2,160.93a8,8,0,0,0-9.06-10.6Z","paintbrush":"M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM124.42,113.55q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z","pausecircle":"M128,24A104,104,0,1,0,232,128,104.13,104.13,0,0,0,128,24ZM112,160a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z","question":"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z","robot":"M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z","rocketlaunch":"M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z","sealcheck":"M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z","sparkle":"M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z","tray":"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z","usersthree":"M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z","x":"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"};
 const FEED = "https://gist.githubusercontent.com/MrKacperP/51d2e18060fb93ca8a96967b3027a91d/raw/ben-public.json";
-// Build DOM with textContent only: nothing from the feed is ever parsed as HTML.
+const TZ = "America/Toronto", STALE = 25 * 60000;
+// DOM is built with textContent only: nothing from the feed is ever parsed as HTML.
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) { if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); }
-  for (const k of kids) if (k != null) e.append(k instanceof Node ? k : String(k));
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "style") e.style.cssText = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
   return e;
 }
-function ago(t, now = Date.now()) {
-  const m = Math.round((now - t) / 60000);
-  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
-  const h = Math.floor(m / 60); return h < 24 ? h + " h " + (m % 60) + " min ago" : Math.floor(h / 24) + " d ago";
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 256 256"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICON[name] || ICON.sparkle); s.append(p); return s;
 }
-function dur(t, now = Date.now()) { const m = Math.max(1, Math.round((now - t) / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min"; }
-const timeOf = (t) => new Date(t).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
-async function load() {
-  const r = await fetch(FEED + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store", referrerPolicy: "no-referrer" });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+// 24-hour clock, Kacper's time zone; another day gets its weekday in front.
+const fmt = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o });
+const hm = (t) => fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
+const day = (t) => fmt({ year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+const when = (t) => (day(t) === day(Date.now()) ? hm(t) : fmt({ weekday: "short" }).format(t) + " " + hm(t));
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function blobs(spec) {
+  return el("div", { class: "blobs" }, ...spec.map(([x, y, s, tx, ty, m, dr, ad]) =>
+    el("i", { class: "b", style: `--x:${x};--y:${y};--s:${s};--tx:${tx};--ty:${ty};--m:${m}s;--dr:${dr}s;--ad:-${ad}s` })), el("div", { class: "scrim" }));
 }
-const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#888");
-function stale(d) { return Date.now() - d.updated > 25 * 60000; }
+function countUp(node, n) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || n < 2) { node.textContent = n; return; }
+  const t0 = performance.now(), D = 700;
+  const step = (t) => { const k = Math.min(1, (t - t0) / D); node.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// The step kinds the feed can send (fixed list in public-feed.mjs) → icon and colour.
+const KIND = {
+  "Decide": ["question", "purple"], "Review PRs": ["gitpullrequest", "purple"],
+  "Deploy OK?": ["rocketlaunch", "clay"], "Merge OK?": ["gitmerge", "clay"], "Push OK?": ["arrowup", "clay"], "Design look": ["paintbrush", "clay"],
+  "Live, check it": ["broadcast", "green"], "Done, check it": ["checkcircle", "green"],
+  "App Review": ["sealcheck", "amber"], "Try the build": ["devicemobile", "amber"],
+  "Account step": ["key", "gray"], "Paused, your call": ["pausecircle", "gray"], "Take a look": ["eye", "gray"],
+};
+let first = true, data = null;
 
-function tile(k, v, small, cls) { return el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v " + (cls || "") }, v, small ? el("small", {}, small) : null)); }
-async function draw() {
-  const g = document.getElementById("grid"), sub = document.getElementById("sub");
-  let d; try { d = await load(); } catch (e) { sub.textContent = "Couldn't load the status right now."; return; }
-  const s = d.status || {}, gn = s.nightShift || {};
-  sub.textContent = "Updated " + ago(d.updated);
-  g.replaceChildren(
-    tile("Mac", stale(d) ? "Asleep" : "Online", stale(d) ? "last seen " + ago(d.updated) : null, stale(d) ? "warn" : "up"),
-    tile("Night shift", gn.running ? "Running" : "Not running", gn.running && gn.since ? "since " + timeOf(gn.since) : gn.lastEnded ? "last ended " + timeOf(gn.lastEnded) : null, gn.running ? "up" : ""),
-    tile("Team", s.teamWorking == null ? "—" : s.teamWorking ? s.teamWorking + " working" : "All free"),
-    tile("Waiting on Kacper", s.needsYou == null ? "—" : String(s.needsYou), s.needsYou === 1 ? "item" : "items"),
-    tile("Ben's last check", s.benCheckedAt ? s.benCheckedAt.slice(11) : "—", s.benCheckedAt ? s.benCheckedAt.slice(0, 10) : null)
-  );
+function macTile(d) {
+  const on = Date.now() - d.updated < STALE, s = d.status || {};
+  const sub = on ? (s.mac === "locked" ? "Screen locked · awake" : s.mac === "awake" ? "Awake and in use" : "Awake") + " · " + hm(d.updated)
+                 : "Last seen " + when(d.updated);
+  return el("section", { class: "tile hero " + (on ? "green" : "gray idle"), style: "--d:0s", "aria-label": "Mac " + (on ? "online" : "offline") },
+    blobs([["56%", "-34%", "58%", "-16%", "12%", 13, 19, 3], ["4%", "-46%", "36%", "30%", "22%", 11, 16, 7], ["80%", "26%", "30%", "-30%", "-14%", 15, 21, 11]]),
+    el("div", { class: "pane" },
+      el("div", { class: "orb" }, icon("laptop")),
+      el("div", {}, el("div", { class: "lbl" }, "Mac"), el("div", { class: "big" }, on ? "Online" : "Offline"), el("div", { class: "small" }, sub))));
 }
+function runTile(d) {
+  const s = d.status || {}, t = d.team || {}, gn = s.nightShift || {}, items = [];
+  if (gn.running) items.push(["moonstars", "Night shift" + (gn.since ? " · " + hm(gn.since) : "")]);
+  if (t.benChats) items.push(["sparkle", "Ben · " + plural(t.benChats, "session")]);
+  if ((t.working || []).length) items.push(["usersthree", plural(t.working.length, "agent") + " busy"]);
+  const busy = items.length > 0;
+  return el("section", { class: "tile " + (busy ? "clay" : "gray idle"), style: "--d:.08s" },
+    blobs([["40%", "-22%", "76%", "-20%", "16%", busy ? 7 : 14, busy ? 9 : 20, 2], ["-18%", "-14%", "44%", "28%", "12%", 10, 13, 6]]),
+    el("div", { class: "lbl" }, icon("lightning"), "Running"),
+    el("div", {}, el("div", { class: "big" }, busy ? "Busy" : "Quiet"),
+      busy ? el("div", { class: "lines" }, ...items.map(([ic, txt]) => el("div", { class: "ln" }, icon(ic), txt)))
+           : el("div", { class: "small" }, gn.lastEnded ? "Last night shift " + when(gn.lastEnded) : "Nothing running")));
+}
+function teamTile(d) {
+  const t = d.team || {}, working = t.working || [], total = working.length + (t.free || []).length;
+  const allFree = total > 0 && !working.length;
+  return el("section", { class: "tile purple" + (allFree ? "" : ""), style: "--d:.16s" },
+    blobs([["42%", "-26%", "74%", "-18%", "20%", 12, 17, 5], ["-16%", "-10%", "42%", "24%", "-12%", 14, 22, 9]]),
+    el("div", { class: "lbl" }, icon("usersthree"), "Agents"),
+    el("div", {},
+      el("div", { class: "dots", "aria-hidden": "true" }, ...Array.from({ length: total }, (_, k) => el("i", { class: k < working.length ? "on" : "", style: "--k:" + k }))),
+      el("div", { class: "big" }, !total ? "—" : allFree ? "All free" : working.length + " busy"),
+      el("div", { class: "small" }, allFree ? plural(total, "agent") + " ready" : working.slice(0, 2).map((w) => w.name).join(", ") + (working.length > 2 ? " +" + (working.length - 2) : ""))));
+}
+function waitTile(d) {
+  const s = d.status || {}, n = s.needsYou, w = s.waiting || [];
+  const areas = [...w.reduce((m, x) => m.set(x.on, (m.get(x.on) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
+  const num = el("span", {}, n == null ? "—" : "0");
+  const b = el("button", { class: "tile amber wait", style: "--d:.24s", type: "button", "aria-haspopup": "dialog", onclick: () => openSheet() },
+    blobs([["60%", "-46%", "52%", "-16%", "22%", 12, 16, 4], ["84%", "30%", "30%", "-20%", "-14%", 10, 14, 8]]),
+    el("div", { class: "lbl" }, icon("tray"), "Waiting for you"),
+    el("div", { class: "row" }, el("div", { class: "big" }, num), el("div", { class: "go" }, icon("caretright"))),
+    areas.length ? el("div", { class: "peek" }, ...areas.slice(0, 4).map(([a, c]) => el("span", {}, a + " " + c))) : null);
+  if (n != null) { if (first) countUp(num, n); else num.textContent = n; }
+  return b;
+}
+function openSheet() {
+  const s = (data && data.status) || {}, w = s.waiting || [], dlg = document.getElementById("sheet");
+  const groups = [...w.reduce((m, x) => { const g = m.get(x.on) || new Map(); g.set(x.what, (g.get(x.what) || 0) + 1); return m.set(x.on, g); }, new Map())]
+    .map(([a, g]) => [a, [...g].sort((p, q) => q[1] - p[1]), [...g.values()].reduce((x, y) => x + y, 0)]).sort((p, q) => q[2] - p[2]);
+  const close = () => dlg.close();
+  dlg.replaceChildren(el("div", { class: "sheet", role: "document" },
+    el("div", { class: "grab" }),
+    el("div", { class: "sh" }, el("h2", { id: "sheet-h" }, "Waiting for you"), el("button", { class: "x", type: "button", "aria-label": "Close", onclick: close }, icon("x"))),
+    el("p", { class: "sub" }, s.needsYou == null ? "" : plural(s.needsYou, "item") + " · grouped by project"),
+    ...(groups.length ? groups.map(([a, items, c], i) => el("div", { class: "grp", style: "--d:" + (0.05 + i * 0.05) + "s" },
+        el("div", { class: "gh" }, a, el("span", {}, c)),
+        ...items.map(([what, k]) => { const [ic, col] = KIND[what] || ["eye", "gray"];
+          return el("div", { class: "pt" }, el("span", { class: "ic " + col, style: "--k:var(--" + col + ")" }, icon(ic)), what, k > 1 ? el("em", {}, "×" + k) : null); })))
+      : [el("p", { class: "sub" }, "The list appears here once the Mac sends it.")])));
+  dlg.onclick = (e) => { if (e.target === dlg) close(); };
+  dlg.showModal();
+}
+async function draw() {
+  const live = document.getElementById("live");
+  let d;
+  try {
+    const r = await fetch(FEED + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error(r.status); d = await r.json();
+  } catch { live.className = "live bad"; live.lastChild.textContent = "Can't reach"; return; }
+  data = d;
+  const fresh = Date.now() - d.updated < STALE;
+  live.className = "live" + (fresh ? "" : " bad"); live.lastChild.textContent = (fresh ? "Live · " : "Stale · ") + when(d.updated);
+  const app = document.getElementById("app");
+  app.replaceChildren(macTile(d), el("div", { class: "pair" }, runTile(d), teamTile(d)), waitTile(d));
+  const s = d.status || {}, last = s.benLastSession;
+  document.getElementById("sess").replaceChildren(icon("clock"), "Ben's last session", el("b", {}, last ? when(last) : "—"));
+  if (!first) app.querySelectorAll(".tile").forEach((t) => (t.style.animation = "none"));
+  first = false;
+}
+document.getElementById("mark").append(icon("sparkle"));
 draw(); setInterval(draw, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
 </script>
 </body>
 </html>
