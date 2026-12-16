@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://gist.githubusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F0EEE6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Usage">
+<title>Claude usage</title>
+<style>
+/* Blob tiles from the Status page (Buzzwords widget look), in Claude's own colours:
+   ivory ground, Claude clay #D97757 and its deep #A8492A, slate ink. Bolek = clay, Lolek = deep slate-violet.
+   Tiles stay deep in both modes so white words keep 4.5:1. */
+:root{
+  --ground:#F0EEE6;--ink:#191917;--dim:#6B6A63;--chip:#E6E3D8;--line:rgba(25,25,23,.10);
+  --clay:#A8492A;--clay-hi:#E8895F;--slate:#3D3A5C;--slate-hi:#8E86D9;--gray:#2E2C29;--gray-hi:#6F6A60;
+  --amber:#F2B450;
+  --r:28px;--ease:cubic-bezier(.2,.8,.2,1);
+  font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--ground:#141311;--ink:#F0EEE6;--dim:#A39F94;--chip:#262421;--line:rgba(240,238,230,.10)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:var(--ground)}
+body{margin:0 auto;max-width:520px;color:var(--ink);background:var(--ground);padding:max(14px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+svg.i{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.2px}
+.mark{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px;background:#D97757;position:relative;overflow:hidden}
+.mark::after{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,#F3B08F,transparent);animation:spin 9s linear infinite;opacity:.7}
+.mark svg{position:relative;z-index:1}
+.live{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--dim);background:var(--chip);padding:7px 11px;border-radius:99px}
+.live i{width:7px;height:7px;border-radius:50%;background:#3FBF7F;animation:ping 2.4s var(--ease) infinite}
+.live.bad i{background:var(--amber);animation:none}
+/* tiles */
+.tile{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r);color:#fff;background:var(--c);padding:18px;margin-top:12px;
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -22px color-mix(in srgb,var(--c) 85%,transparent);
+  animation:rise .8s var(--ease) both;animation-delay:var(--d,0s)}
+.tile:first-child{margin-top:0}
+.tile.clay{--c:var(--clay);--hi:var(--clay-hi)}.tile.slate{--c:var(--slate);--hi:var(--slate-hi)}.tile.gray{--c:var(--gray);--hi:var(--gray-hi)}
+.blobs{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.b{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;filter:blur(var(--bl,3px));opacity:var(--o,.92);
+  background:radial-gradient(circle at 36% 34%,color-mix(in srgb,var(--hi) 70%,#fff) 0%,var(--hi) 30%,color-mix(in srgb,var(--hi) 78%,var(--c)) 74%,color-mix(in srgb,var(--hi) 40%,var(--c)) 100%);
+  border-radius:46% 54% 60% 40%/44% 42% 58% 56%;
+  animation:morph var(--m,12s) ease-in-out infinite alternate,drift var(--dr,18s) ease-in-out infinite alternate;animation-delay:var(--ad,0s)}
+.scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--c) 34%,color-mix(in srgb,var(--c) 55%,transparent) 62%,transparent 86%)}
+.tile.quiet .b{animation-duration:30s,40s;opacity:.55}
+.lbl{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.92}
+.lbl svg{font-size:16px}
+.lbl .seen{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;opacity:.85}
+/* account tile */
+.acct{min-height:250px;display:flex;flex-direction:column;justify-content:space-between}
+.name{font-size:34px;font-weight:800;letter-spacing:-1.2px;line-height:1.02;margin:6px 0 16px}
+.pane{border-radius:22px;padding:14px 16px;background:rgba(12,10,8,.26);border:1px solid rgba(255,255,255,.30);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.m .k{font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.85}
+.m .v{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.05;margin-top:4px}
+.m .v small{font-size:14px;font-weight:700;letter-spacing:0;opacity:.85;margin-left:4px}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.22);margin:9px 0 7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:#fff;width:0;transition:width 1s var(--ease)}
+.m.low .bar i{background:var(--amber)}
+.m .r{font-size:13px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* week chart */
+.week .big{font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:6px}
+.week .sub{font-size:13px;font-weight:600;opacity:.8;margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;font-weight:700;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:4px;background:var(--k)}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px;height:150px;align-items:end}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars{display:flex;gap:3px;align-items:flex-end;height:118px;width:100%;justify-content:center;border-bottom:1px solid rgba(255,255,255,.25)}
+.bars i{width:42%;max-width:14px;border-radius:5px 5px 2px 2px;background:var(--k);min-height:2px;height:0;transition:height .9s var(--ease)}
+.bars i.zero{opacity:.35}
+.day b{font-size:12px;font-weight:600;opacity:.8}.day.today b{opacity:1;font-weight:800}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 6px 0;color:var(--dim);font-size:13px;font-weight:600}
+.foot nav{display:flex;gap:14px}.foot a{color:var(--dim);text-decoration:none}
+.note{color:var(--dim);font-size:11.5px;margin:14px 6px 0;line-height:1.45}
+@keyframes morph{0%{border-radius:46% 54% 60% 40%/44% 42% 58% 56%}33%{border-radius:60% 40% 38% 62%/55% 61% 39% 45%}66%{border-radius:40% 60% 55% 45%/38% 55% 45% 62%}100%{border-radius:38% 62% 52% 48%/62% 38% 62% 38%}}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(var(--tx,-14%),var(--ty,10%)) rotate(50deg) scale(1.14)}}
+@keyframes rise{from{transform:translateY(14px) scale(.985)}to{transform:none}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(63,191,127,.7)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" id="mark"></span>Claude usage</div>
+  <div class="live" id="live"><i></i><span>Loading</span></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer class="foot">
+  <span id="foot"></span>
+  <nav><a href="/status/">Status</a><a href="/team/">Team</a></nav>
+</footer>
+<p class="note">Plan limits for both Claude accounts, read from Kacper's Mac each time a Claude session replies. Percentages and times only. Refreshes every minute.</p>
+<script>
+/* Icons: Phosphor (MIT, phosphoricons.com), fill weight. */
+const ICON = {"sparkle": "M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z", "clock": "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z", "chart": "M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16Z"};
+const FEED = "https://gist.githubusercontent.com/MrKacperP/51d2e18060fb93ca8a96967b3027a91d/raw/ben-public.json";
+const TZ = "America/Toronto", STALE = 25 * 60000, LOW = 20;
+const COLORS = ["clay", "slate"];
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); }
+  for (const k of kids) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 256 256"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICON[name] || ICON.sparkle); s.append(p); return s;
+}
+const fmt = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o });
+const hm = (t) => fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
+const dkey = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+const when = (t) => (dkey(t) === dkey(Date.now()) ? hm(t) : fmt({ weekday: "short" }).format(t) + " " + hm(t));
+function inText(ms) {
+  const m = Math.max(1, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  return d ? d + "d " + h + "h" : h ? h + "h " + mm + "m" : mm + "m";
+}
+const num = (n) => (Math.round(n * 10) / 10).toString();
+function blobs(spec) {
+  return el("div", { class: "blobs" }, ...spec.map(([x, y, s, tx, ty, m, dr, ad]) =>
+    el("i", { class: "b", style: `--x:${x};--y:${y};--s:${s};--tx:${tx};--ty:${ty};--m:${m}s;--dr:${dr}s;--ad:-${ad}s` })), el("div", { class: "scrim" }));
+}
+// A window whose reset time has passed is fresh again: 100% left.
+function left(w, now) {
+  if (!w || w.pct == null) return null;
+  if (w.resetsAt && now >= w.resetsAt) return { left: 100, reset: true };
+  return { left: Math.max(0, 100 - w.pct), resetsAt: w.resetsAt };
+}
+function meter(label, w, now, bars) {
+  const l = left(w, now);
+  const fill = el("i");
+  bars.push([fill, l ? l.left : 0]);
+  const low = l && l.left <= LOW;
+  return el("div", { class: "m" + (low ? " low" : "") },
+    el("div", { class: "k" }, label),
+    el("div", { class: "v" }, l ? Math.round(l.left) + "%" : "—", el("small", {}, "left")),
+    el("div", { class: "bar", role: "img", "aria-label": l ? Math.round(l.left) + " percent left" : "No data" }, fill),
+    el("div", { class: "r" }, !l ? "No data yet" : l.reset ? "Reset " + when(w.resetsAt) : w.resetsAt ? "Resets in " + inText(w.resetsAt - now) : ""));
+}
+function acctTile(a, i, now, bars) {
+  const busy = now - a.at < 30 * 60000;
+  return el("section", { class: "tile acct " + COLORS[i % 2] + (busy ? "" : " quiet"), style: "--d:" + i * 0.08 + "s", "aria-label": a.name },
+    blobs(i % 2 ? [["50%", "-40%", "62%", "-16%", "14%", 13, 19, 3], ["-10%", "-30%", "40%", "26%", "20%", 11, 16, 7]]
+                 : [["56%", "-34%", "58%", "-16%", "12%", 12, 18, 2], ["4%", "-46%", "36%", "30%", "22%", 11, 16, 6], ["80%", "26%", "30%", "-30%", "-14%", 15, 21, 11]]),
+    el("div", {},
+      el("div", { class: "lbl" }, icon("sparkle"), "Account", el("span", { class: "seen" }, busy ? "In use" : "Seen " + when(a.at))),
+      el("div", { class: "name" }, a.name)),
+    el("div", { class: "pane" }, meter("5-hour", a.fiveHour, now, bars), meter("Week", a.week, now, bars)));
+}
+function weekTile(u, now, bars) {
+  const accts = u.accounts, max = Math.max(5, ...accts.flatMap((a) => a.days.map((v) => v || 0)));
+  const today = dkey(now);
+  const total = (a) => a.days.reduce((x, y) => x + (y || 0), 0);
+  return el("section", { class: "tile gray week", style: "--d:.16s" },
+    blobs([["60%", "-50%", "56%", "-16%", "22%", 14, 20, 4], ["-20%", "-30%", "40%", "24%", "16%", 12, 18, 8]]),
+    el("div", { class: "lbl" }, icon("chart"), "This week"),
+    el("div", { class: "big" }, "Use per day"),
+    el("div", { class: "sub" }, "Share of each weekly limit, last 7 days"),
+    el("div", { class: "legend" }, ...accts.map((a, i) => el("span", { style: "--k:var(--" + COLORS[i % 2] + "-hi)" }, el("i"), a.name + " · " + num(total(a)) + "%"))),
+    el("div", { class: "chart", role: "img", "aria-label": "Share of each account's weekly limit used per day, last 7 days" },
+      ...u.days.map((d, j) => {
+        const [y, m, dd] = d.split("-").map(Number);
+        const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(Date.UTC(y, m - 1, dd));
+        return el("div", { class: "day" + (d === today ? " today" : "") },
+          el("div", { class: "bars" }, ...accts.map((a, i) => {
+            const v = a.days[j] || 0, b = el("i", { class: v ? "" : "zero", style: "--k:var(--" + COLORS[i % 2] + "-hi)", title: a.name + " " + num(v) + "%" });
+            bars.push([b, (v / max) * 100, "height"]); return b;
+          })),
+          el("b", {}, wd));
+      })));
+}
+let first = true;
+async function draw() {
+  const live = document.getElementById("live");
+  let d;
+  try {
+    const r = await fetch(FEED + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error(r.status); d = await r.json();
+  } catch { live.className = "live bad"; live.lastChild.textContent = "Can't reach"; return; }
+  const now = Date.now(), fresh = now - d.updated < STALE, u = d.usage;
+  live.className = "live" + (fresh ? "" : " bad"); live.lastChild.textContent = (fresh ? "Live · " : "Stale · ") + when(d.updated);
+  const app = document.getElementById("app"), bars = [];
+  if (!u || !u.accounts || !u.accounts.length) {
+    app.replaceChildren(el("section", { class: "tile gray quiet acct" }, blobs([["50%", "-40%", "62%", "-16%", "14%", 13, 19, 3]]),
+      el("div", { class: "lbl" }, icon("sparkle"), "Usage"), el("div", { class: "name" }, "Waiting for the Mac")));
+  } else {
+    app.replaceChildren(...u.accounts.map((a, i) => acctTile(a, i, now, bars)), weekTile(u, now, bars));
+  }
+  document.getElementById("foot").textContent = "Times in Toronto";
+  const set = () => bars.forEach(([n, v, p]) => (n.style[p || "width"] = Math.max(0, Math.min(100, v)) + "%"));
+  if (first) requestAnimationFrame(() => requestAnimationFrame(set)); else { app.querySelectorAll(".tile").forEach((t) => (t.style.animation = "none")); set(); }
+  first = false;
+}
+document.getElementById("mark").append(icon("sparkle"));
+draw(); setInterval(draw, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
+</script>
+</body>
+</html>
